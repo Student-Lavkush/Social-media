@@ -125,11 +125,11 @@ npm run dev
 - Environment variables are used to store sensitive credentials.
 - Users can delete only their own posts.
 
-## 🌐 Deployment
+## 🌐 Live Demo
 
-- **Frontend:** [Add your Vercel URL here]
+- **Frontend:** https://social-media-pearl-zeta.vercel.app/
 - **Backend:** https://social-media-8e0o.onrender.com
-- **GitHub Repository:** https://github.com/Student-Lavkush/Social-media
+- **GitHub:** https://github.com/Student-Lavkush/Social-media
 
 ## 👨‍💻 Developer
 
