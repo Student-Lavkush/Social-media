@@ -49,44 +49,60 @@ function Signup() {
 
   const strength = getPasswordStrength();
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
-  setError("");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
 
-  const username = formData.username.trim();
-  const email = formData.email.trim();
-  const password = formData.password;
-  const confirmPassword = formData.confirmPassword;
+    const username = formData.username.trim();
+    const email = formData.email.trim().toLowerCase();
+    const password = formData.password;
+    const confirmPassword = formData.confirmPassword;
 
-  // Check empty fields
-  if (!username || !email || !password || !confirmPassword) {
-    return setError("All fields are required.");
-  }
+    // Validate fields
+    if (!username || !email || !password || !confirmPassword) {
+      setError("All fields are required.");
+      return;
+    }
 
-  if (password.length < 6) {
-    return setError("Password must be at least 6 characters.");
-  }
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
 
-  if (password !== confirmPassword) {
-    return setError("Passwords do not match.");
-  }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
 
-  try {
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    await signup(username, email, password);
+      console.log("Signup data:", {
+        username,
+        email,
+        passwordProvided: !!password,
+      });
 
-    navigate("/");
-  } catch (err) {
-    console.error("Signup error:", err.response?.data || err);
+      // IMPORTANT: Send data as an object
+      await signup({
+        username,
+        email,
+        password,
+      });
 
-    setError(
-      err.response?.data?.message || "Registration failed. Try again."
-    );
-  } finally {
-    setLoading(false);
-  }
-};
+      navigate("/");
+    } catch (err) {
+      console.error("Signup status:", err.response?.status);
+      console.error("Signup response:", err.response?.data || err);
+
+      setError(
+        err.response?.data?.message ||
+        "Registration failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="signup-page">
@@ -100,7 +116,9 @@ function Signup() {
           </div>
 
           <div className="signup-banner-content">
-            <span className="signup-tag">YOUR COMMUNITY STARTS HERE</span>
+            <span className="signup-tag">
+              YOUR COMMUNITY STARTS HERE
+            </span>
 
             <h1>
               Make connections.
@@ -120,6 +138,7 @@ function Signup() {
                 <span>🧑</span>
                 <span>👨‍🦱</span>
               </div>
+
               <div>
                 <strong>People are waiting!</strong>
                 <small>Start connecting today.</small>
@@ -134,26 +153,41 @@ function Signup() {
 
         {/* RIGHT SIDE */}
         <div className="signup-content">
+
           <div className="signup-mobile-brand">
             <div className="brand-icon">C</div>
             <span>Connectly</span>
           </div>
 
           <div className="signup-heading">
-            <span className="signup-welcome">GET STARTED FOR FREE</span>
+            <span className="signup-welcome">
+              GET STARTED FOR FREE
+            </span>
+
             <h2>Create your account</h2>
-            <p>Fill in your details and join our community.</p>
+
+            <p>
+              Fill in your details and join our community.
+            </p>
           </div>
 
           {error && (
-            <Alert variant="danger" className="signup-alert">
+            <Alert
+              variant="danger"
+              className="signup-alert"
+              dismissible
+              onClose={() => setError("")}
+            >
               {error}
             </Alert>
           )}
 
           <Form onSubmit={handleSubmit}>
+
+            {/* USERNAME */}
             <Form.Group className="signup-field">
               <Form.Label>Username</Form.Label>
+
               <Form.Control
                 type="text"
                 name="username"
@@ -165,8 +199,10 @@ function Signup() {
               />
             </Form.Group>
 
+            {/* EMAIL */}
             <Form.Group className="signup-field">
               <Form.Label>Email address</Form.Label>
+
               <Form.Control
                 type="email"
                 name="email"
@@ -178,8 +214,10 @@ function Signup() {
               />
             </Form.Group>
 
+            {/* PASSWORD */}
             <Form.Group className="signup-field">
               <Form.Label>Password</Form.Label>
+
               <InputGroup>
                 <Form.Control
                   type={showPassword ? "text" : "password"}
@@ -190,11 +228,14 @@ function Signup() {
                   required
                   autoComplete="new-password"
                 />
+
                 <Button
                   variant="outline-secondary"
                   className="password-toggle"
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
+                  onClick={() =>
+                    setShowPassword(!showPassword)
+                  }
                 >
                   {showPassword ? "Hide" : "Show"}
                 </Button>
@@ -212,6 +253,7 @@ function Signup() {
                         : "success"
                     }
                   />
+
                   <small>
                     {strength <= 2
                       ? "Weak password"
@@ -223,8 +265,10 @@ function Signup() {
               )}
             </Form.Group>
 
+            {/* CONFIRM PASSWORD */}
             <Form.Group className="signup-field">
               <Form.Label>Confirm password</Form.Label>
+
               <InputGroup>
                 <Form.Control
                   type={showConfirm ? "text" : "password"}
@@ -239,15 +283,19 @@ function Signup() {
                     formData.password !== formData.confirmPassword
                   }
                 />
+
                 <Button
                   variant="outline-secondary"
                   className="password-toggle"
                   type="button"
-                  onClick={() => setShowConfirm(!showConfirm)}
+                  onClick={() =>
+                    setShowConfirm(!showConfirm)
+                  }
                 >
                   {showConfirm ? "Hide" : "Show"}
                 </Button>
               </InputGroup>
+
               {formData.confirmPassword &&
                 formData.password === formData.confirmPassword && (
                   <small className="password-match">
@@ -256,6 +304,7 @@ function Signup() {
                 )}
             </Form.Group>
 
+            {/* SUBMIT */}
             <Button
               type="submit"
               className="signup-submit"
@@ -273,12 +322,14 @@ function Signup() {
           </Form>
 
           <div className="signup-login-prompt">
-            Already have an account? <Link to="/login">Log in</Link>
+            Already have an account?{" "}
+            <Link to="/login">Log in</Link>
           </div>
 
           <div className="signup-bottom">
             By creating an account, you agree to use Connectly responsibly.
           </div>
+
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+
 /* eslint-disable react-refresh/only-export-components */
 
 import { createContext, useContext, useState } from "react";
@@ -11,7 +12,12 @@ export const AuthProvider = ({ children }) => {
   );
 
   const signup = async (formData) => {
-    const response = await api.post("/auth/signup", formData);
+    const response = await api.post("/auth/signup", {
+      username: formData.username,
+      email: formData.email,
+      password: formData.password,
+    });
+
     saveAuth(response.data);
     return response.data;
   };
